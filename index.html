@@ -17,7 +17,7 @@
    "name": "Residential Load-Bearing Wall Calculator",
    "applicationCategory": "EngineeringTool",
    "operatingSystem": "Web",
-   "softwareVersion": "4.0",
+   "softwareVersion": "4.1",
    "description": "IRC 2021 and NDS 2018 stud wall design calculator. Dual load-case check: gravity axial compression per NDS 3.7 and combined wind bending + axial per NDS 3.9.",
    "author": {
      "@type": "Organization",
@@ -405,10 +405,12 @@
       transition: width 600ms cubic-bezier(0.4, 0, 0.2, 1);
       min-width: 4px;
     }
-    .util-low .util-pct, .util-low .util-bar-fill { color: var(--pass); background: var(--pass); }
+    .util-low .util-pct { color: var(--pass); }
+    .util-low .util-bar-fill { background: var(--pass); }
     .util-med .util-pct { color: var(--warn); }
     .util-med .util-bar-fill { background: var(--warn); }
-    .util-high .util-pct, .util-high .util-bar-fill { color: var(--fail); background: var(--fail); }
+    .util-high .util-pct { color: var(--fail); }
+    .util-high .util-bar-fill { background: var(--fail); }
 
     .sizes-grid { padding: 20px; }
     .sizes-grid h4 {
@@ -703,7 +705,7 @@
         ⚡ <span id="usageCount">—</span> calculations run
       </div>
       <div class="code-badge">
-        <span>v4.0</span>
+        <span>v4.1</span>
         <span style="color:var(--border);">|</span>
         <span>NDS ASD</span>
       </div>
@@ -793,6 +795,31 @@
           </select>
         </div>
 
+        <div class="form-group">
+          <label class="form-label" for="plateSpecies">
+            Plate Species
+            <span class="help-tip" tabindex="0" data-tip="Species of the top and sole plates the studs bear on. Plate crushing (compression perpendicular to grain, NDS 3.10.2) is checked with this species.">?</span>
+          </label>
+          <select id="plateSpecies">
+            <option value="same" selected>Same as studs</option>
+            <option value="DFL2">Douglas Fir-Larch</option>
+            <option value="SP2">Southern Pine</option>
+            <option value="HF2">Hem-Fir</option>
+            <option value="SPF2">Spruce-Pine-Fir</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="plateCb">
+            Plate Bearing Factor
+            <span class="help-tip" tabindex="0" data-tip="NDS 3.10.4 bearing area factor Cb. 1.25 is permitted only where the 1.5 in. stud bearing is at least 3 in. from the end of the plate. Use 1.00 at plate ends and splices, or to be conservative.">?</span>
+          </label>
+          <select id="plateCb">
+            <option value="1.0" selected>Cb = 1.00 (conservative)</option>
+            <option value="1.25">Cb = 1.25 (3"+ from plate end)</option>
+          </select>
+        </div>
+
         <div class="btn-group">
           <button type="button" class="btn btn-primary" id="calcBtn">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
@@ -811,7 +838,7 @@
     <div class="card ref-table-card">
       <div class="card-header">
         <span class="card-title">Reference Capacities @ 10 ft</span>
-        <span style="font-size:0.72rem; color:var(--text-tertiary);">plf, axial only, C<sub>D</sub>=1.0, sheathed</span>
+        <span style="font-size:0.72rem; color:var(--text-tertiary);">plf, axial only, C<sub>D</sub>=1.0, sheathed, incl. plate bearing</span>
       </div>
       <div class="card-body">
         <table class="ref-table" id="refTable">
@@ -880,7 +907,7 @@
         <div id="alertsContainer"></div>
 
         <button type="button" class="breakdown-toggle" id="breakdownToggle" aria-expanded="false" aria-controls="breakdownContent">
-          <span>Calculation Breakdown (NDS 2018 &sect;3.7 &amp; &sect;3.9)</span>
+          <span>Calculation Breakdown (NDS 2018 &sect;3.7, &sect;3.9 &amp; &sect;3.10)</span>
           <span class="arrow" aria-hidden="true">&#9660;</span>
         </button>
         <div class="breakdown-content" id="breakdownContent"></div>
@@ -898,7 +925,7 @@
     </div>
 
     <div class="disclaimer">
-      <strong>Disclaimer:</strong> This tool provides estimates per IRC 2021 prescriptive provisions and NDS 2018 ASD for dimensional lumber studs. It checks pure axial compression (NDS &sect;3.7) and, when a wind pressure is entered, combined out-of-plane bending + axial compression (NDS &sect;3.9, Eq. 3.9-3) as a separate load case at C<sub>D</sub> = 1.6. Bending capacity assumes the compression edge is continuously supported by sheathing (C<sub>L</sub> = 1.0) and repetitive-member framing (C<sub>r</sub> = 1.15); dry service, untreated, normal temperature (C<sub>M</sub> = C<sub>t</sub> = C<sub>i</sub> = 1.0). Shear, deflection, connections, and in-plane lateral forces must be verified separately. <strong>Oasis Engineering LLC assumes no liability for use of this tool.</strong> Verify all designs with a licensed structural engineer.
+      <strong>Disclaimer:</strong> This tool provides estimates per IRC 2021 prescriptive provisions and NDS 2018 ASD for dimensional lumber studs. It checks pure axial compression (NDS &sect;3.7), stud bearing on the wall plates (NDS &sect;3.10.2, compression perpendicular to grain with the selected plate species and C<sub>b</sub>) and, when a wind pressure is entered, combined out-of-plane bending + axial compression (NDS &sect;3.9) as a separate load case at C<sub>D</sub> = 1.6. For sheathed walls, bending capacity assumes the compression edge is continuously supported by sheathing (C<sub>L</sub> = 1.0) and repetitive-member framing (C<sub>r</sub> = 1.15); for unbraced studs it uses C<sub>L</sub> per NDS 3.3.3, C<sub>r</sub> = 1.0 and Eq. 3.9-4. Dry service, untreated, normal temperature (C<sub>M</sub> = C<sub>t</sub> = C<sub>i</sub> = 1.0). Eccentric loads, shear, deflection, connections, and in-plane lateral forces must be verified separately. <strong>Oasis Engineering LLC assumes no liability for use of this tool.</strong> Verify all designs with a licensed structural engineer.
     </div>
   </div>
 </main>
@@ -933,31 +960,35 @@
 <script>
 'use strict';
 /* ═══════════════════════════════════════════════════════════
-    v4.0 — Dual load-case engine (NDS 2018 §3.7 + §3.9)
+    v4.1 — Dual load-case engine (NDS 2018 §3.7 + §3.9) with plate bearing (§3.10)
+    Review 09: adds NDS 3.10.2 plate bearing; unbraced studs with wind now use
+    CL per NDS 3.3.3, Cr = 1.0 and NDS Eq. 3.9-4.
     Design values per NDS 2018 Supplement Tables 4A / 4B
     (Southern Pine = post-2013 SPIB values)
     ═══════════════════════════════════════════════════════════ */
 
 /* ── CALC CORE START ── */
 const SPECIES = {
+  // Fc_perp: compression perpendicular to grain of the same species (NDS 2018 Supplement Tables 4A / 4B),
+  // used for stud bearing on the wall plates.
   DFL2: {
     name: "Douglas Fir-Larch No. 2",
-    Fc_base: 1350, Fb_base: 900, Emin: 580000, cfType: "standard"
+    Fc_base: 1350, Fb_base: 900, Emin: 580000, Fc_perp: 625, cfType: "standard"
   },
   SP2: {
     name: "Southern Pine No. 2",
     // NDS 2018 Table 4B (SPIB 2013 values) — size factor already included
     Fc_bySize: { "2x4": 1450, "2x6": 1400, "2x8": 1350, "2x10": 1300 },
     Fb_bySize: { "2x4": 1100, "2x6": 1000, "2x8": 925,  "2x10": 800  },
-    Emin: 510000, cfType: "included"
+    Emin: 510000, Fc_perp: 565, cfType: "included"
   },
   HF2: {
     name: "Hem-Fir No. 2",
-    Fc_base: 1300, Fb_base: 850, Emin: 470000, cfType: "standard"
+    Fc_base: 1300, Fb_base: 850, Emin: 470000, Fc_perp: 405, cfType: "standard"
   },
   SPF2: {
     name: "Spruce-Pine-Fir No. 2",
-    Fc_base: 1150, Fb_base: 875, Emin: 510000, cfType: "standard"
+    Fc_base: 1150, Fb_base: 875, Emin: 510000, Fc_perp: 425, cfType: "standard"
   }
 };
 
@@ -976,7 +1007,9 @@ const SIZES = ["2x4", "2x6", "2x8", "2x10"];
 const KCE = 0.822;        // NDS 3.7.1.5, visually graded lumber
 const C_COL = 0.8;        // NDS column parameter c, sawn lumber
 const CD_WIND = 1.6;      // NDS Table 2.3.2, wind load duration
-const CR_REP = 1.15;      // Repetitive member factor (≥3 studs @ ≤24" o.c.)
+const CR_REP = 1.15;      // Repetitive member factor (≥3 studs @ ≤24" o.c.), sheathed walls only
+const KBE = 1.20;         // NDS 3.3.3.8, FbE = 1.20 Emin' / RB^2
+const CB_STUD = (1.5 + 0.375) / 1.5;  // NDS Eq. 3.10-2 for a 1.5" bearing length = 1.25
 
 // NDS 3.7.1: column stability factor Cp and Euler stress FcE
 function columnStability(FcStar, Emin, slenderness) {
@@ -988,15 +1021,35 @@ function columnStability(FcStar, Emin, slenderness) {
   return { FcE: FcE, Cp: Cp };
 }
 
+// NDS 3.3.3: beam stability factor CL for a stud bent about its strong axis with the compression
+// edge laterally unsupported over lu (single span, uniformly distributed load, Table 3.3.3).
+function beamStability(FbStar, Emin, lu, b, d) {
+  const le = (lu / d < 7) ? 2.06 * lu : 1.63 * lu + 3 * d;   // Table 3.3.3
+  const RB = Math.sqrt(le * d / (b * b));                    // Eq. 3.3-5
+  const FbE = KBE * Emin / (RB * RB);
+  const q = FbE / FbStar;
+  const t = (1 + q) / 1.9;
+  const disc = Math.max(t * t - q / 0.95, 0);
+  const CL = Math.max(Math.min(t - Math.sqrt(disc), 1.0), 0); // Eq. 3.3-6
+  return { le: le, RB: RB, RBok: RB <= 50, FbE: FbE, CL: CL }; // RB <= 50 per 3.3.3.7
+}
+
 /*
- * Checks one stud size under two ASD load cases:
+ * Checks one stud size under ASD:
  *   Case A — Gravity axial only (NDS §3.7), CD = user-selected
- *   Case B — Gravity axial + out-of-plane wind bending
- *             (NDS §3.9 Eq. 3.9-3), CD = 1.6 (recomputes Cp at the
- *             wind-case Fc*, since Cp depends on FcE/Fc*)
- * Governing utilization = max of the two.
+ *   Case B — Gravity axial + out-of-plane wind bending (NDS §3.9.2), CD = 1.6
+ *             (recomputes Cp at the wind-case Fc*, since Cp depends on FcE/Fc*)
+ *             Sheathed: CL = 1.0 (NDS 3.3.3.3), Cr = 1.15 (NDS 4.3.9), Eq. 3.9-3.
+ *             Unbraced: CL per NDS 3.3.3 with the stud height unsupported, Cr = 1.0
+ *             (no load-distributing element), Eq. 3.9-3 and Eq. 3.9-4.
+ *   Plate  — stud bearing on the wall plate, compression perpendicular to grain
+ *             (NDS §3.10.2). Fc-perp takes no CD (NDS 2.3.2.1); Cb per NDS 3.10.4.
+ * Governing utilization = max of the applicable checks.
+ *   opts.plateKey  SPECIES key of the plates (default: the stud species)
+ *   opts.Cb        1.0 (default) or 1.25 (stud at least 3 in. from the end of the plate)
  */
-function calcStud(size, speciesKey, heightFt, CDgravity, isBraced, loadPerStud, wind_psf, spacing_in) {
+function calcStud(size, speciesKey, heightFt, CDgravity, isBraced, loadPerStud, wind_psf, spacing_in, opts) {
+  opts = opts || {};
   const sp = SPECIES[speciesKey];
   const stud = STUDS[size];
 
@@ -1015,12 +1068,20 @@ function calcStud(size, speciesKey, heightFt, CDgravity, isBraced, loadPerStud, 
   const FcPrimeA = slendernessOK ? FcStarA * stabA.Cp : 0;
   const axialDCR = !slendernessOK ? Infinity : (fc === 0 ? 0 : fc / FcPrimeA);
 
+  // ── Plate bearing (NDS 3.10.2): the stud end bears on the plate over its full area A ──
+  const plateKey = (opts.plateKey && SPECIES[opts.plateKey]) ? opts.plateKey : speciesKey;
+  const Cb = (opts.Cb === 1.25) ? CB_STUD : 1.0;
+  const FcPerpPrime = SPECIES[plateKey].Fc_perp * Cb; // CM = Ct = Ci = 1.0; no CD on Fc-perp
+  const plateDCR = fc / FcPerpPrime;
+
   const out = {
     size: size, speciesName: sp.name, isBraced: isBraced,
     A: stud.A, b: stud.b, d: stud.d, S: stud.S, Emin: sp.Emin,
     le: le, bucklingDim: bucklingDim, slenderness: slenderness, slendernessOK: slendernessOK,
     fc: fc, Fc_base: Fc_base, CF_c: CF_c, CDgravity: CDgravity,
     FcStarA: FcStarA, FcEA: stabA.FcE, CpA: stabA.Cp, FcPrimeA: FcPrimeA, axialDCR: axialDCR,
+    plateKey: plateKey, plateName: SPECIES[plateKey].name.split(' No.')[0], Cb: Cb,
+    FcPerp: SPECIES[plateKey].Fc_perp, FcPerpPrime: FcPerpPrime, plateDCR: plateDCR,
     wind_psf: wind_psf, hasWind: wind_psf > 0
   };
 
@@ -1032,7 +1093,13 @@ function calcStud(size, speciesKey, heightFt, CDgravity, isBraced, loadPerStud, 
 
     const Fb_base = sp.cfType === "included" ? sp.Fb_bySize[size] : sp.Fb_base;
     const CF_b = sp.cfType === "standard" ? CF_FB[size] : 1.0;
-    const FbPrime = Fb_base * CD_WIND * CF_b * CR_REP; // CL = 1.0 (sheathed edge)
+    // Sheathed: compression edge supported (CL = 1.0) and load sharing through the sheathing (Cr = 1.15).
+    // Unbraced: no sheathing, so no load-distributing element (Cr = 1.0) and CL from NDS 3.3.3.
+    const Cr = isBraced ? CR_REP : 1.0;
+    const FbStar = Fb_base * CD_WIND * CF_b * Cr;
+    const lts = isBraced ? null : beamStability(FbStar, sp.Emin, le, stud.b, stud.d);
+    const CL = isBraced ? 1.0 : lts.CL;
+    const FbPrime = FbStar * CL;
 
     const w_stud = wind_psf * (spacing_in / 12);       // plf on one stud
     const M = (w_stud * heightFt * heightFt / 8) * 12; // lb-in, simple span
@@ -1041,20 +1108,34 @@ function calcStud(size, speciesKey, heightFt, CDgravity, isBraced, loadPerStud, 
     const slStrong = le / stud.d;                      // bending about strong axis
     const FcE1 = KCE * sp.Emin / (slStrong * slStrong);
 
-    let combinedDCR;
-    if (!slendernessOK || FcPrimeB <= 0 || fc >= FcE1) {
-      combinedDCR = Infinity;                          // P-delta term invalid
+    let eq393;
+    if (!slendernessOK || FcPrimeB <= 0 || fc >= FcE1 || (lts && !lts.RBok)) {
+      eq393 = Infinity;                                // P-delta term invalid
     } else {
-      combinedDCR = Math.pow(fc / FcPrimeB, 2) + fb / (FbPrime * (1 - fc / FcE1));
+      eq393 = Math.pow(fc / FcPrimeB, 2) + fb / (FbPrime * (1 - fc / FcE1));
     }
 
+    // NDS Eq. 3.9-4: fc/FcE2 + (fb1/FbE)^2 — applies when the weak axis and compression edge are unbraced
+    let eq394 = null;
+    if (!isBraced) {
+      const FcE2 = KCE * sp.Emin / (slenderness * slenderness); // weak axis, le/b
+      eq394 = (!slendernessOK || !lts.RBok) ? Infinity : fc / FcE2 + Math.pow(fb / lts.FbE, 2);
+      out.FcE2 = FcE2; out.FbE = lts.FbE; out.RB = lts.RB;
+    }
+    const combinedDCR = (eq394 === null) ? eq393 : Math.max(eq393, eq394);
+
     out.FcStarB = FcStarB; out.FcEB = stabB.FcE; out.CpB = stabB.Cp; out.FcPrimeB = FcPrimeB;
-    out.Fb_base = Fb_base; out.CF_b = CF_b; out.FbPrime = FbPrime;
-    out.M = M; out.fb = fb; out.FcE1 = FcE1; out.combinedDCR = combinedDCR;
+    out.Fb_base = Fb_base; out.CF_b = CF_b; out.Cr = Cr; out.CL = CL; out.FbPrime = FbPrime;
+    out.M = M; out.fb = fb; out.FcE1 = FcE1;
+    out.eq393 = eq393; out.eq394 = eq394; out.combinedDCR = combinedDCR;
   }
 
-  out.utilization = out.hasWind ? Math.max(out.axialDCR, out.combinedDCR) : out.axialDCR;
-  out.governing = (out.hasWind && out.combinedDCR >= out.axialDCR) ? "B" : "A";
+  // Governing check: A (gravity axial), B (combined, wind) or P (plate bearing)
+  let governing = (out.hasWind && out.combinedDCR >= out.axialDCR) ? "B" : "A";
+  let utilization = governing === "B" ? out.combinedDCR : out.axialDCR;
+  if (plateDCR > utilization) { governing = "P"; utilization = plateDCR; }
+  out.utilization = utilization;
+  out.governing = governing;
   out.passes = slendernessOK && out.utilization <= 1.0;
   return out;
 }
@@ -1122,7 +1203,10 @@ function readInputs() {
     spacing: parseInt($('studSpacing').value, 10),
     species: $('woodSpecies').value,
     CD: parseFloat($('loadDuration').value),
-    isBraced: $('isBraced').value === 'yes'
+    isBraced: $('isBraced').value === 'yes',
+    plate: $('plateSpecies').value,
+    cbSel: $('plateCb').value,
+    Cb: parseFloat($('plateCb').value)
   };
 }
 
@@ -1131,6 +1215,7 @@ function syncURL(inp) {
   q.set('h', inp.height); q.set('p', inp.load); q.set('w', inp.wind);
   q.set('s', inp.spacing); q.set('sp', inp.species); q.set('cd', inp.CD);
   q.set('br', inp.isBraced ? '1' : '0');
+  q.set('pl', inp.plate); q.set('cb', inp.cbSel);
   history.replaceState(null, '', location.pathname + '?' + q.toString());
 }
 
@@ -1152,6 +1237,8 @@ function applyParamsFromURL() {
   setSel('woodSpecies', q.get('sp'));
   setSel('loadDuration', q.get('cd'));
   setSel('isBraced', q.get('br') === '0' ? 'no' : 'yes');
+  setSel('plateSpecies', q.get('pl'));
+  setSel('plateCb', q.get('cb'));
   return true;
 }
 
@@ -1183,7 +1270,8 @@ function calculate(opts) {
   const results = [];
   let recommended = null;
   for (let i = 0; i < SIZES.length; i++) {
-    const r = calcStud(SIZES[i], inp.species, inp.height, inp.CD, inp.isBraced, loadPerStud, inp.wind, inp.spacing);
+    const r = calcStud(SIZES[i], inp.species, inp.height, inp.CD, inp.isBraced, loadPerStud, inp.wind, inp.spacing,
+      { plateKey: inp.plate === 'same' ? inp.species : inp.plate, Cb: inp.Cb });
     results.push(r);
     if (!recommended && r.passes) recommended = r;
   }
@@ -1211,12 +1299,14 @@ function renderResults(inp, rec, all) {
 
   if (ok) {
     $('verdictTitle').textContent = rec.size + ' ' + spShort + ' — Adequate';
-    if (!rec.hasWind) {
-      $('verdictSubtitle').textContent = 'Passes the NDS §3.7 axial check at ' + inp.load + ' plf.';
+    if (rec.governing === 'P') {
+      $('verdictSubtitle').textContent = 'Governing check: stud bearing on the wall plate (NDS §3.10.2); stud checks also pass.';
+    } else if (!rec.hasWind) {
+      $('verdictSubtitle').textContent = 'Passes the NDS §3.7 axial check and the §3.10 plate bearing check at ' + inp.load + ' plf.';
     } else if (rec.governing === 'B') {
-      $('verdictSubtitle').textContent = 'Governing case: combined wind bending + axial (NDS §3.9, CD = 1.6).';
+      $('verdictSubtitle').textContent = 'Governing case: combined wind bending + axial (NDS §3.9, CD = 1.6); plate bearing also passes.';
     } else {
-      $('verdictSubtitle').textContent = 'Governing case: gravity axial (NDS §3.7); wind case also passes.';
+      $('verdictSubtitle').textContent = 'Governing case: gravity axial (NDS §3.7); wind case and plate bearing also pass.';
     }
   } else {
     $('verdictTitle').textContent = rec.size + ' — Requirements Not Met';
@@ -1224,7 +1314,7 @@ function renderResults(inp, rec, all) {
   }
 
   $('mRecommended').textContent = rec.size;
-  $('mInteractionLabel').textContent = rec.hasWind ? 'Governing D/C' : 'Axial D/C';
+  $('mInteractionLabel').textContent = 'Governing D/C';
   $('mInteraction').textContent = fmtDCR(rec.utilization);
   $('mStatus').textContent = ok ? 'PASS' : 'FAIL';
   $('mStatus').style.color = ok ? 'var(--pass)' : 'var(--fail)';
@@ -1274,17 +1364,18 @@ function renderResults(inp, rec, all) {
     alerts += '<div class="alert alert-warn"><span class="alert-icon">&#9888;</span>Heights above 10 ft exceed typical IRC prescriptive wall limits (R602.3.1). Engineered review may be required by the AHJ.</div>';
   }
   if (rec.hasWind) {
-    alerts += '<div class="alert alert-info"><span class="alert-icon">&#8505;</span>Two load cases checked: gravity axial at C<sub>D</sub> = ' + inp.CD + ' and combined bending + axial at C<sub>D</sub> = 1.6 (NDS Table 2.3.2). Wind input is assumed to be an ASD-level pressure.</div>';
+    alerts += '<div class="alert alert-info"><span class="alert-icon">&#8505;</span><span>Two load cases checked: gravity axial at C<sub>D</sub> = ' + inp.CD + ' and combined bending + axial at C<sub>D</sub> = 1.6 (NDS Table 2.3.2). Wind input is assumed to be an ASD-level pressure.</span></div>';
   }
   if (rec.hasWind && !rec.isBraced) {
-    alerts += '<div class="alert alert-warn"><span class="alert-icon">&#9888;</span>Bending capacity assumes C<sub>L</sub> = 1.0 (compression edge braced by sheathing), which conflicts with the "Unbraced" selection. The bending check may be unconservative — verify C<sub>L</sub> per NDS 3.3.3.</div>';
+    alerts += '<div class="alert alert-info"><span class="alert-icon">&#8505;</span><span>Unbraced studs: bending uses C<sub>L</sub> = ' + rec.CL.toFixed(3) + ' per NDS 3.3.3 (unsupported length = wall height) and C<sub>r</sub> = 1.0; NDS Eq. 3.9-4 is checked in addition to Eq. 3.9-3.</span></div>';
   }
+  alerts += '<div class="alert alert-info"><span class="alert-icon">&#8505;</span><span>Plate bearing (NDS 3.10.2) checked on ' + rec.plateName + ' plates, F<sub>c&perp;</sub> = ' + rec.FcPerp + ' psi, C<sub>b</sub> = ' + rec.Cb.toFixed(2) + (rec.Cb > 1 ? ' (valid only where the stud is at least 3 in. from the end of the plate, NDS 3.10.4)' : '') + '.</span></div>';
   if (!rec.slendernessOK) {
-    alerts += '<div class="alert alert-warn"><span class="alert-icon">&#9888;</span>Calculated slenderness l<sub>e</sub>/d = ' + rec.slenderness.toFixed(1) + ', exceeding the NDS limit of 50. Provide continuous weak-axis bracing.</div>';
+    alerts += '<div class="alert alert-warn"><span class="alert-icon">&#9888;</span><span>Calculated slenderness l<sub>e</sub>/d = ' + rec.slenderness.toFixed(1) + ', exceeding the NDS limit of 50. Provide continuous weak-axis bracing.</span></div>';
   }
   $('alertsContainer').innerHTML = alerts;
 
-  $('printMeta').textContent = 'Generated ' + new Date().toLocaleDateString() + ' — Oasis Engineering Load-Bearing Wall Calculator v4.0 — oasisengineering.com';
+  $('printMeta').textContent = 'Generated ' + new Date().toLocaleDateString() + ' — Oasis Engineering Load-Bearing Wall Calculator v4.1 — oasisengineering.com';
 
   renderBreakdown(rec, inp);
 }
@@ -1304,6 +1395,7 @@ function renderBreakdown(r, inp) {
     + line('Wind pressure (ASD)', inp.wind + ' psf')
     + line('Stud spacing', inp.spacing + '" o.c.')
     + line('Weak-axis bracing', r.isBraced ? 'Sheathed' : 'Unbraced')
+    + line('Wall plates', r.plateName + ', C<sub>b</sub> = ' + r.Cb.toFixed(2))
     + line('Gravity C<sub>D</sub>', inp.CD.toFixed(2))
 
     + '<div class="calc-section-title">Material Properties — ' + r.speciesName + '</div>'
@@ -1334,19 +1426,29 @@ function renderBreakdown(r, inp) {
       + line('F<sub>c</sub>* = F<sub>c</sub> &times; 1.6 &times; C<sub>F</sub>', r.FcStarB.toFixed(0) + ' psi')
       + line('Stability factor C<sub>p</sub> (recomputed)', '<strong>' + CpBText + '</strong>')
       + line('Adjusted capacity F&prime;<sub>c</sub>', r.FcPrimeB.toFixed(1) + ' psi')
-      + line('Bending factors', 'C<sub>L</sub> = 1.0, C<sub>r</sub> = 1.15' + (r.CF_b !== 1.0 ? ', C<sub>F</sub> = ' + r.CF_b.toFixed(2) : ''))
+      + line('Bending factors', 'C<sub>L</sub> = ' + r.CL.toFixed(3) + ', C<sub>r</sub> = ' + r.Cr.toFixed(2) + (r.CF_b !== 1.0 ? ', C<sub>F</sub> = ' + r.CF_b.toFixed(2) : ''))
       + line('Adjusted capacity F&prime;<sub>b</sub>', r.FbPrime.toFixed(1) + ' psi')
       + line('Wind moment M = w&middot;h&sup2;/8', r.M.toFixed(0) + ' lb-in')
       + line('Actual stress f<sub>b</sub> = M / S', r.fb.toFixed(1) + ' psi')
       + line('Strong-axis Euler F<sub>cE1</sub>', r.FcE1.toFixed(1) + ' psi')
       + line('Axial term (f<sub>c</sub> / F&prime;<sub>c</sub>)&sup2;', r.combinedDCR === Infinity ? '—' : Math.pow(r.fc / r.FcPrimeB, 2).toFixed(3))
       + line('Amplification 1 &minus; (f<sub>c</sub> / F<sub>cE1</sub>)', (1 - (r.fc / r.FcE1)).toFixed(3))
-      + line('<strong>Case B D/C (Eq. 3.9-3)</strong>', '<strong>' + fmtDCR3(r.combinedDCR) + '</strong>');
+      + line('Eq. 3.9-3 interaction', fmtDCR3(r.eq393))
+      + (r.eq394 !== null ? line('Eq. 3.9-4: f<sub>c</sub>/F<sub>cE2</sub> + (f<sub>b</sub>/F<sub>bE</sub>)&sup2;', fmtDCR3(r.eq394)) : '')
+      + line('<strong>Case B D/C</strong>', '<strong>' + fmtDCR3(r.combinedDCR) + '</strong>');
   }
 
   html += ''
+    + '<div class="calc-section-title">Plate Bearing (NDS &sect;3.10.2)</div>'
+    + line('Bearing stress f<sub>c&perp;</sub> = P / A', r.fc.toFixed(1) + ' psi')
+    + line('F<sub>c&perp;</sub> (' + r.plateName + ' plate)', r.FcPerp + ' psi')
+    + line('Bearing area factor C<sub>b</sub> (NDS 3.10.4)', r.Cb.toFixed(2))
+    + line('Adjusted F&prime;<sub>c&perp;</sub> (no C<sub>D</sub>)', r.FcPerpPrime.toFixed(1) + ' psi')
+    + line('<strong>Plate bearing D/C</strong>', '<strong>' + fmtDCR3(r.plateDCR) + '</strong>');
+
+  html += ''
     + '<div class="calc-section-title">Governing Result</div>'
-    + (r.hasWind ? line('Governing case', r.governing === 'B' ? 'Case B — Combined (wind)' : 'Case A — Gravity axial') : '')
+    + line('Governing check', r.governing === 'P' ? 'Plate bearing' : (r.governing === 'B' ? 'Case B — Combined (wind)' : 'Case A — Gravity axial'))
     + line('<strong>Governing D/C</strong>', '<strong>' + fmtDCR3(r.utilization) + '</strong>')
     + line('Status', r.passes ? '<span style="color:var(--pass)">PASS</span>' : '<span style="color:var(--fail)">FAIL</span>');
 
@@ -1368,6 +1470,8 @@ function resetAll() {
   $('loadDuration').value = '1.0';
   $('woodSpecies').value = 'DFL2';
   $('isBraced').value = 'yes';
+  $('plateSpecies').value = 'same';
+  $('plateCb').value = '1.0';
   currentExportData = null;
 
   hideError();
@@ -1386,7 +1490,7 @@ $('btnCopySummary').addEventListener('click', function() {
   const d = currentExportData;
   const r = d.rec;
   const lines = [
-    'Oasis Engineering | Stud Wall Calculation (v4.0)',
+    'Oasis Engineering | Stud Wall Calculation (v4.1)',
     '=================================================',
     r.size + ' ' + r.speciesName + ' @ ' + d.inp.spacing + '" o.c.',
     'Wall Height: ' + d.inp.height + ' ft',
@@ -1397,6 +1501,7 @@ $('btnCopySummary').addEventListener('click', function() {
     'Case A (Gravity, NDS 3.7, CD=' + d.inp.CD + ') D/C: ' + fmtDCR3(r.axialDCR)
   ];
   if (r.hasWind) lines.push('Case B (Combined, NDS 3.9, CD=1.6) D/C: ' + fmtDCR3(r.combinedDCR));
+  lines.push('Plate bearing (NDS 3.10.2, ' + r.plateName + ' plate, Cb=' + r.Cb.toFixed(2) + ') D/C: ' + fmtDCR3(r.plateDCR));
   lines.push(
     'Governing D/C: ' + fmtDCR3(r.utilization),
     'Status: ' + (r.passes ? 'PASS' : 'FAIL'),
@@ -1434,17 +1539,19 @@ $('feedNo').addEventListener('click', function() {
   showToast("Thanks — we'll work to improve it.");
 });
 
-/* ── Reference table (axial only, CD = 1.0, sheathed) ── */
+/* ── Reference table (axial only, CD = 1.0, sheathed; lesser of stud and plate bearing) ── */
 function updateRefTable() {
   const species = $('woodSpecies').value;
+  const plateSel = $('plateSpecies').value;
+  const opts = { plateKey: plateSel === 'same' ? species : plateSel, Cb: parseFloat($('plateCb').value) };
   const tbody = $('refTableBody');
   tbody.innerHTML = '';
 
   SIZES.forEach(function(size) {
-    const calc = calcStud(size, species, 10, 1.0, true, 0, 0, 16);
+    const calc = calcStud(size, species, 10, 1.0, true, 0, 0, 16, opts);
     let row = '<tr><td>' + size + '</td>';
     [12, 16, 24].forEach(function(sp) {
-      const plf = (calc.FcPrimeA * calc.A) / (sp / 12);
+      const plf = (Math.min(calc.FcPrimeA, calc.FcPerpPrime) * calc.A) / (sp / 12);
       row += '<td>' + Math.round(plf).toLocaleString() + '</td>';
     });
     row += '</tr>';
@@ -1457,6 +1564,8 @@ $('calcBtn').addEventListener('click', function() { calculate(); });
 $('resetBtn').addEventListener('click', resetAll);
 $('breakdownToggle').addEventListener('click', toggleBreakdown);
 $('woodSpecies').addEventListener('change', updateRefTable);
+$('plateSpecies').addEventListener('change', updateRefTable);
+$('plateCb').addEventListener('change', updateRefTable);
 
 document.querySelectorAll('input[type="number"]').forEach(function(el) {
   el.addEventListener('keydown', function(e) {
